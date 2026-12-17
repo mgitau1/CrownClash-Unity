@@ -1,0 +1,26 @@
+
+name: Crown Clash Unity Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Unity project ZIP
+        run: |
+          mkdir -p UnityProject
+          unzip CrownClash_Unity_Production_Foundation_1.0.zip -d UnityProject
+
+      - name: Check Unity project files
+        run: |
+          test -d UnityProject/Assets
+          test -d UnityProject/Packages
+          test -d UnityProject/ProjectSettings
+          echo "Unity project files found."
