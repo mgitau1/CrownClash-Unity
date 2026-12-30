@@ -1,5 +1,5 @@
 
-name: Crown Clash Unity Android
+name: Crown Clash Android APK Build
 
 on:
   push:
@@ -7,20 +7,33 @@ on:
   workflow_dispatch:
 
 jobs:
-  prepare:
+  build:
+    name: Build Crown Clash for Android
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Unity project ZIP
+      - name: Extract Unity project
         run: |
-          mkdir -p UnityProject
           unzip CrownClash_Unity_Production_Foundation_1.0.zip -d UnityProject
+          echo "m_EditorVersion: 6000.0.85f2" > UnityProject/ProjectSettings/ProjectVersion.txt
 
-      - name: Check Unity project files
-        run: |
-          test -d UnityProject/Assets
-          test -d UnityProject/Packages
-          test -d UnityProject/ProjectSettings
-          echo "Unity project files found."
+      - name: Build Android APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: UnityProject
+          unityVersion: 6000.0.85f2
+          targetPlatform: Android
+          androidExportType: androidPackage
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Crown-Clash-Android-APK
+          path: build/Android
